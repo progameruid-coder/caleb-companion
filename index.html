@@ -120,49 +120,16 @@
     </div>
   </div>
 
+  <script src="dialogues.js"></script>
   <script>
-    // === 1. DAFTAR DIALOG (AUDIO INGGRIS + KATA KUNCI INDO/INGGRIS) ===
     const IDLE_IMG = "img/caleb-idle.png";
-
-    const DIALOGUES = [
-      {
-        keywords: ["halo", "hai", "pagi", "siang", "sore", "malam", "caleb", "hi", "hello"],
-        audio: "audio/halo.mp3",
-        img: "img/caleb-smile.png",
-        en: "Hey, you're here. Don't push yourself too hard today, alright?",
-        id: "Hei, kamu datang. Jangan terlalu memaksakan diri hari ini, ya?"
-      },
-      {
-        keywords: ["makan", "lapar", "masak", "minum", "eat", "hungry"],
-        audio: "audio/makan.mp3",
-        img: "img/caleb-talk.png",
-        en: "Have you eaten yet? Tell me what you're craving, I'll make it for you.",
-        id: "Kamu sudah makan belum? Bilang saja lagi pengen apa, nanti kubuatkan."
-      },
-      {
-        keywords: ["tidur", "ngantuk", "capek", "lelah", "begadang", "tired", "sleep"],
-        audio: "audio/tidur.mp3",
-        img: "img/caleb-talk.png",
-        en: "If you're tired, get some rest. I'll stay right here with you.",
-        id: "Kalau capek, istirahat saja. Aku bakal tetap di sini menemanimu."
-      },
-      {
-        keywords: ["kangen", "rindu", "sayang", "miss", "love"],
-        audio: "audio/kangen.mp3",
-        img: "img/caleb-smile.png",
-        en: "I'm always right here whenever you need me.",
-        id: "Aku selalu ada di sini kapan pun kamu membutuhkanku."
-      }
-    ];
-
     const DEFAULT_REPLY = {
-      audio: "audio/bingung.mp3",
-      img: "img/caleb-talk.png",
-      en: "Hmm? Say that again, I'm listening.",
-      id: "Hmm? Coba ulangi lagi, aku mendengarkan."
+      audio: "audio/caleb_03.mp3",
+      img: "img/caleb-smile.png",
+      en: "Is it really the alarm who wanted that... or you?",
+      id: "Apa benar alarmnya yang mau begitu... atau kamu?"
     };
 
-    // === 2. SISTEM SUARA, SUBTITLE & MIKROFON ===
     const charImg = document.getElementById("char-img");
     const subEn = document.getElementById("subtitle-en");
     const subId = document.getElementById("subtitle-id");
@@ -171,10 +138,7 @@
     const textInput = document.getElementById("text-input");
     const micBtn = document.getElementById("mic-btn");
     const langBtn = document.getElementById("lang-btn");
-
-    let currentAudio = null;
-    let resetTimer = null;
-    let micLang = "id-ID";
+    let currentAudio = null, resetTimer = null, micLang = "id-ID";
 
     function resetToIdle() {
       charImg.src = IDLE_IMG;
@@ -185,62 +149,46 @@
     function triggerReply(reply) {
       if (currentAudio) { currentAudio.pause(); currentAudio = null; }
       clearTimeout(resetTimer);
-
       subEn.textContent = reply.en;
       subId.textContent = reply.id;
       charImg.src = reply.img;
       charImg.classList.add("talking");
       statusEl.textContent = "Caleb berbicara...";
-
       const audio = new Audio(reply.audio);
       currentAudio = audio;
       audio.onended = resetToIdle;
-      audio.play().catch(() => {
-        resetTimer = setTimeout(resetToIdle, 3200);
-      });
+      audio.play().catch(() => { resetTimer = setTimeout(resetToIdle, 3200); });
     }
 
     function processInput(rawText) {
       const clean = rawText.toLowerCase().trim();
       if (!clean) return;
       userSaidEl.textContent = `Kamu: "${rawText}"`;
-
-      const matched = DIALOGUES.find(item =>
-        item.keywords.some(kw => clean.includes(kw))
-      );
+      const list = typeof DIALOGUES !== "undefined" ? DIALOGUES : [];
+      const matched = list.find(item => item.keywords.some(kw => clean.includes(kw)));
       triggerReply(matched || DEFAULT_REPLY);
     }
 
     charImg.addEventListener("click", () => {
-      const randomPick = DIALOGUES[Math.floor(Math.random() * DIALOGUES.length)];
+      const list = typeof DIALOGUES !== "undefined" && DIALOGUES.length ? DIALOGUES : [DEFAULT_REPLY];
       userSaidEl.textContent = "(Mengetuk Caleb)";
-      triggerReply(randomPick);
+      triggerReply(list[Math.floor(Math.random() * list.length)]);
     });
 
-    document.getElementById("send-btn").addEventListener("click", () => {
-      processInput(textInput.value);
-      textInput.value = "";
-    });
-    textInput.addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        processInput(textInput.value);
-        textInput.value = "";
-      }
-    });
+    document.getElementById("send-btn").addEventListener("click", () => { processInput(textInput.value); textInput.value = ""; });
+    textInput.addEventListener("keydown", e => { if (e.key === "Enter") { processInput(textInput.value); textInput.value = ""; } });
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRec) {
       const recognition = new SpeechRec();
       recognition.lang = micLang;
       recognition.interimResults = false;
-
       langBtn.addEventListener("click", () => {
         micLang = micLang === "id-ID" ? "en-US" : "id-ID";
         recognition.lang = micLang;
         langBtn.textContent = micLang === "id-ID" ? "ID" : "EN";
         statusEl.textContent = micLang === "id-ID" ? "Mic: Bahasa Indonesia" : "Mic: English";
       });
-
       micBtn.addEventListener("click", () => {
         try {
           recognition.start();
@@ -248,18 +196,11 @@
           statusEl.textContent = micLang === "id-ID" ? "Mendengarkan (ID)..." : "Listening (EN)...";
         } catch (e) {}
       });
-
-      recognition.onresult = event => {
-        processInput(event.results[0][0].transcript);
-      };
-
+      recognition.onresult = event => processInput(event.results[0][0].transcript);
       recognition.onend = () => {
         micBtn.classList.remove("listening");
-        if (!charImg.classList.contains("talking")) {
-          statusEl.textContent = "Ketuk karakter atau tekan mikrofon";
-        }
+        if (!charImg.classList.contains("talking")) statusEl.textContent = "Ketuk karakter atau tekan mikrofon";
       };
-
       recognition.onerror = () => {
         micBtn.classList.remove("listening");
         statusEl.textContent = "Suara tidak terdengar, coba lagi";
