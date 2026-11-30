@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Caleb - Destiny Cafe</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1b2845 0%, #0b0f19 100%);
+      color: #f8fafc;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+    }
+    .header {
+      width: 100%;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.6);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      z-index: 10;
+    }
+    .char-badge { font-weight: 700; letter-spacing: 1px; color: #38bdf8; }
+    .status { font-size: 12px; color: #94a3b8; }
+    .stage {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      width: 100%;
+      overflow: hidden;
+    }
+    #char-img {
+      max-height: 72dvh;
+      max-width: 92vw;
+      object-fit: contain;
+      animation: breathe 3.8s ease-in-out infinite;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #char-img.talking { animation: talkBounce 0.6s ease-in-out infinite; }
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.012); }
+    }
+    @keyframes talkBounce {
+      0%, 100% { transform: translateY(0px) scale(1.015); }
+      50% { transform: translateY(-4px) scale(1.022); }
+    }
+    .ui-bottom {
+      width: 100%;
+      max-width: 480px;
+      padding: 14px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dialogue-box {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 14px 16px;
+      min-height: 98px;
+    }
+    .speaker { font-size: 12px; font-weight: 700; color: #f59e0b; margin-bottom: 4px; text-transform: uppercase; }
+    .subtitle-en { font-size: 15px; line-height: 1.4; color: #f8fafc; font-weight: 500; }
+    .subtitle-id { font-size: 12.5px; line-height: 1.35; color: #94a3b8; margin-top: 4px; }
+    .user-said { font-size: 11px; color: #64748b; margin-top: 6px; font-style: italic; }
+    .controls { display: flex; gap: 6px; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 24px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    button { border: none; border-radius: 24px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    #send-btn { background: #334155; color: #f8fafc; }
+    #lang-btn { background: #1e293b; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); font-size: 12px; padding: 10px 11px; }
+    #mic-btn { background: #0284c7; color: #fff; min-width: 44px; font-size: 16px; }
+    #mic-btn.listening { background: #ef4444; box-shadow: 0 0 14px rgba(239, 68, 68, 0.7); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="char-badge">CALEB</span>
+    <span class="status" id="status-text">Ketuk karakter atau tekan mikrofon</span>
+  </div>
+
+  <div class="stage">
+    <img id="char-img" src="img/caleb-idle.png" alt="Caleb"
+      onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22280%22 height=%22380%22><rect width=%22280%22 height=%22380%22 rx=%2220%22 fill=%22%231e293b%22 stroke=%22%2338bdf8%22 stroke-width=%222%22/><text x=%22140%22 y=%22185%22 fill=%22%23e2e8f0%22 font-family=%22sans-serif%22 font-size=%2215%22 text-anchor=%22middle%22>Slot PNG Caleb</text><text x=%22140%22 y=%22210%22 fill=%22%2364748b%22 font-family=%22sans-serif%22 font-size=%2212%22 text-anchor=%22middle%22>(Unggah ke folder img/)</text></svg>';" />
+  </div>
+
+  <div class="ui-bottom">
+    <div class="dialogue-box">
+      <div class="speaker">Caleb</div>
+      <div class="subtitle-en" id="subtitle-en">You're finally here. Anything you want to tell me today?</div>
+      <div class="subtitle-id" id="subtitle-id">Akhirnya kamu datang. Ada yang mau kamu ceritakan hari ini?</div>
+      <div class="user-said" id="user-said"></div>
+    </div>
+    <div class="controls">
+      <input type="text" id="text-input" placeholder="Bicara/ketik bahasa Indonesia..." />
+      <button id="send-btn">Kirim</button>
+      <button id="lang-btn" title="Bahasa Mikrofon">ID</button>
+      <button id="mic-btn" title="Bicara">🎤</button>
+    </div>
+  </div>
+
+  <script>
+    // === 1. DAFTAR DIALOG (AUDIO INGGRIS + KATA KUNCI INDO/INGGRIS) ===
+    const IDLE_IMG = "img/caleb-idle.png";
+
+    const DIALOGUES = [
+      {
+        keywords: ["halo", "hai", "pagi", "siang", "sore", "malam", "caleb", "hi", "hello"],
+        audio: "audio/halo.mp3",
+        img: "img/caleb-smile.png",
+        en: "Hey, you're here. Don't push yourself too hard today, alright?",
+        id: "Hei, kamu datang. Jangan terlalu memaksakan diri hari ini, ya?"
+      },
+      {
+        keywords: ["makan", "lapar", "masak", "minum", "eat", "hungry"],
+        audio: "audio/makan.mp3",
+        img: "img/caleb-talk.png",
+        en: "Have you eaten yet? Tell me what you're craving, I'll make it for you.",
+        id: "Kamu sudah makan belum? Bilang saja lagi pengen apa, nanti kubuatkan."
+      },
+      {
+        keywords: ["tidur", "ngantuk", "capek", "lelah", "begadang", "tired", "sleep"],
+        audio: "audio/tidur.mp3",
+        img: "img/caleb-talk.png",
+        en: "If you're tired, get some rest. I'll stay right here with you.",
+        id: "Kalau capek, istirahat saja. Aku bakal tetap di sini menemanimu."
+      },
+      {
+        keywords: ["kangen", "rindu", "sayang", "miss", "love"],
+        audio: "audio/kangen.mp3",
+        img: "img/caleb-smile.png",
+        en: "I'm always right here whenever you need me.",
+        id: "Aku selalu ada di sini kapan pun kamu membutuhkanku."
+      }
+    ];
+
+    const DEFAULT_REPLY = {
+      audio: "audio/bingung.mp3",
+      img: "img/caleb-talk.png",
+      en: "Hmm? Say that again, I'm listening.",
+      id: "Hmm? Coba ulangi lagi, aku mendengarkan."
+    };
+
+    // === 2. SISTEM SUARA, SUBTITLE & MIKROFON ===
+    const charImg = document.getElementById("char-img");
+    const subEn = document.getElementById("subtitle-en");
+    const subId = document.getElementById("subtitle-id");
+    const userSaidEl = document.getElementById("user-said");
+    const statusEl = document.getElementById("status-text");
+    const textInput = document.getElementById("text-input");
+    const micBtn = document.getElementById("mic-btn");
+    const langBtn = document.getElementById("lang-btn");
+
+    let currentAudio = null;
+    let resetTimer = null;
+    let micLang = "id-ID";
+
+    function resetToIdle() {
+      charImg.src = IDLE_IMG;
+      charImg.classList.remove("talking");
+      statusEl.textContent = "Ketuk karakter atau tekan mikrofon";
+    }
+
+    function triggerReply(reply) {
+      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+      clearTimeout(resetTimer);
+
+      subEn.textContent = reply.en;
+      subId.textContent = reply.id;
+      charImg.src = reply.img;
+      charImg.classList.add("talking");
+      statusEl.textContent = "Caleb berbicara...";
+
+      const audio = new Audio(reply.audio);
+      currentAudio = audio;
+      audio.onended = resetToIdle;
+      audio.play().catch(() => {
+        resetTimer = setTimeout(resetToIdle, 3200);
+      });
+    }
+
+    function processInput(rawText) {
+      const clean = rawText.toLowerCase().trim();
+      if (!clean) return;
+      userSaidEl.textContent = `Kamu: "${rawText}"`;
+
+      const matched = DIALOGUES.find(item =>
+        item.keywords.some(kw => clean.includes(kw))
+      );
+      triggerReply(matched || DEFAULT_REPLY);
+    }
+
+    charImg.addEventListener("click", () => {
+      const randomPick = DIALOGUES[Math.floor(Math.random() * DIALOGUES.length)];
+      userSaidEl.textContent = "(Mengetuk Caleb)";
+      triggerReply(randomPick);
+    });
+
+    document.getElementById("send-btn").addEventListener("click", () => {
+      processInput(textInput.value);
+      textInput.value = "";
+    });
+    textInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        processInput(textInput.value);
+        textInput.value = "";
+      }
+    });
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      const recognition = new SpeechRec();
+      recognition.lang = micLang;
+      recognition.interimResults = false;
+
+      langBtn.addEventListener("click", () => {
+        micLang = micLang === "id-ID" ? "en-US" : "id-ID";
+        recognition.lang = micLang;
+        langBtn.textContent = micLang === "id-ID" ? "ID" : "EN";
+        statusEl.textContent = micLang === "id-ID" ? "Mic: Bahasa Indonesia" : "Mic: English";
+      });
+
+      micBtn.addEventListener("click", () => {
+        try {
+          recognition.start();
+          micBtn.classList.add("listening");
+          statusEl.textContent = micLang === "id-ID" ? "Mendengarkan (ID)..." : "Listening (EN)...";
+        } catch (e) {}
+      });
+
+      recognition.onresult = event => {
+        processInput(event.results[0][0].transcript);
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove("listening");
+        if (!charImg.classList.contains("talking")) {
+          statusEl.textContent = "Ketuk karakter atau tekan mikrofon";
+        }
+      };
+
+      recognition.onerror = () => {
+        micBtn.classList.remove("listening");
+        statusEl.textContent = "Suara tidak terdengar, coba lagi";
+      };
+    } else {
+      micBtn.style.display = "none";
+      langBtn.style.display = "none";
+    }
+  </script>
+</body>
+</html>
